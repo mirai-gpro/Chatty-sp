@@ -150,7 +150,7 @@ def extract_menu_markdown(pdf_path: str, shop_id: str, image_urls: dict) -> str:
     # カテゴリ一覧を先に取得
     logger.info(f"[Menu] Step 1: カテゴリ一覧を取得中...")
     cat_response = client.models.generate_content(
-        model='gemini-2.5-flash',
+        model='gemini-3.5-flash-lite',
         contents=[
             pdf_part,
             f"""このPDFは「{shop_name}」のメニューです。
@@ -199,7 +199,7 @@ def extract_menu_markdown(pdf_path: str, shop_id: str, image_urls: dict) -> str:
         for attempt in range(max_retries):
             try:
                 response = client.models.generate_content(
-                    model='gemini-2.5-flash',
+                    model='gemini-3.5-flash-lite',
                     contents=[pdf_part, prompt],
                     config=types.GenerateContentConfig(temperature=0.1),
                 )
