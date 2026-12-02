@@ -509,7 +509,7 @@ UPDATE_USER_PROFILE_DECLARATION = types.FunctionDeclaration(
 
 
 # ※ Live API 3.1 では google_search ツールが正常動作しないため、
-#    REST API (gemini-2.5-flash) を Function Calling 経由で呼び出して代替する
+#    REST API (gemini-3.5-flash-lite) を Function Calling 経由で呼び出して代替する
 # 検索は読み取りのみなので NON_BLOCKING（公式: read-only lookups は NON_BLOCKING）。
 # 検索中もモデルは会話を続けられ、何を調べているかを自分の言葉で伝える。
 # 結果は検索完了後に scheduling=WHEN_IDLE で返す（_google_search_in_background）。
@@ -1248,7 +1248,7 @@ class LiveAPISession:
                     )]
                 )
             elif fc.name == "google_search":
-                # Live API 3.1 の google_search 不具合回避: REST API (gemini-2.5-flash) で代替
+                # Live API 3.1 の google_search 不具合回避: REST API (gemini-3.5-flash-lite) で代替
                 query = fc.args.get("query", "")
                 logger.info(f"[LiveAPI] google_search呼び出し（NON_BLOCKING）: '{query}'")
                 # 受信ループを止めないよう、検索はバックグラウンドで実行する
@@ -1288,7 +1288,7 @@ class LiveAPISession:
 
     async def _handle_google_search(self, query: str) -> str:
         """
-        gemini-2.5-flash + google_search tool を REST API 経由で呼び出し、検索結果テキストを返す。
+        gemini-3.5-flash-lite + google_search tool を REST API 経由で呼び出し、検索結果テキストを返す。
         Live API 3.1 では google_search ツールが正常動作しない問題への代替実装。
         """
         if not query:
@@ -1301,7 +1301,7 @@ class LiveAPISession:
                     tools=[types.Tool(google_search=types.GoogleSearch())],
                 )
                 response = self.client.models.generate_content(
-                    model="gemini-2.5-flash",
+                    model="gemini-3.5-flash-lite",
                     contents=query,
                     config=config,
                 )
